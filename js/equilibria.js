@@ -264,7 +264,7 @@ function iniciarContacto() {
   if (!form || !salida) return;
 
   const campos = [
-    { id: 'nombre',  validar: v => v.trim().length >= 2,                        error: 'Escribe tu nombre (mínimo 2 caracteres).' },
+    { id: 'nombre',  validar: v => v.trim().length >= 2 && /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+([ '-]+[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*$/.test(v.trim()), error: 'Escribe tu nombre solo con letras (mínimo 2).' },,
     { id: 'correo',  validar: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()), error: 'Escribe un correo válido.' },
     { id: 'motivo',  validar: v => v !== '',                                    error: 'Selecciona el motivo de tu mensaje.' },
     { id: 'mensaje', validar: v => v.trim().length >= 10,                       error: 'Escribe al menos 10 caracteres.' }
@@ -295,7 +295,7 @@ function iniciarContacto() {
     }
 
     salida.hidden = false;
-    salida.textContent = 'Mensaje validado. Esta es una demostración: tu mensaje no se ha enviado ni almacenado. Para recibir mensajes necesitarán añadir un servicio o servidor.';
+    salida.textContent = 'Mensaje validado.';
     form.reset();
     salida.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });

@@ -134,8 +134,20 @@ window.EQUILIBRIA_CONTENIDO_JUEGOS = {
 // 1. NAVEGACIÓN Y MEMORIA LOCAL
 /* Funciones compartidas. localStorage mantiene el tema al cambiar de página. */
 const CLAVE_TEMA='equilibria-tema-elegido';
-function obtenerTema(){try{const v=localStorage.getItem(CLAVE_TEMA);return window.EQUILIBRIA_TEMAS[v]?v:null;}catch(e){return window.__temaTemporal||null;}}
-function guardarTema(tema){if(!window.EQUILIBRIA_TEMAS[tema])return;window.__temaTemporal=tema;try{localStorage.setItem(CLAVE_TEMA,tema);}catch(e){/* Algunos navegadores restringen el almacenamiento en archivos locales */}}
+function obtenerTema(){try{
+  const v=localStorage.getItem(CLAVE_TEMA);
+  return window.EQUILIBRIA_TEMAS[v]?v:null;
+}catch(e){
+  return window.__temaTemporal||null;
+}
+                      }
+function guardarTema(tema){
+  if(!window.EQUILIBRIA_TEMAS[tema])return;
+  window.__temaTemporal=tema;
+  try{localStorage.setItem(CLAVE_TEMA,tema);
+     }catch(e){
+    /* Algunos navegadores restringen el almacenamiento en archivos locales */}
+}
 function marcarNav(){const pagina=location.pathname.split('/').pop()||'index.html';document.querySelectorAll('.nav-enlaces a').forEach(a=>{const actual=a.getAttribute('href')===pagina||(pagina==='juego.html'&&a.getAttribute('href')==='juegos.html');a.classList.toggle('activo',actual);if(actual)a.setAttribute('aria-current','page');});}
 function aplicarColorTema(){const id=obtenerTema();if(!id)return;document.body.classList.add('con-tema',window.EQUILIBRIA_TEMAS[id].clase);}
 function actualizarAvisos(){const id=obtenerTema();document.querySelectorAll('[data-tema-actual]').forEach(n=>{n.textContent=id?window.EQUILIBRIA_TEMAS[id].nombre:'Ninguno por ahora'});document.querySelectorAll('[data-enlace-consejos]').forEach(a=>{a.textContent=id?'Ver mis consejos':'Elegir cómo me siento';a.setAttribute('href',id?'consejos.html':'index.html#explorar');});}
@@ -172,49 +184,121 @@ function iniciarInicio(){
 
 // 3. CONSEJOS: cada botón es una tarjeta con dos caras y giro de 180°.
 // Pulsar otra vez la misma tarjeta la cierra; las demás funcionan independientemente.
-function iniciarConsejos(){
- const cabecera=document.getElementById('cabecera-consejos'),tarjetas=document.getElementById('lista-consejos');
- if(!cabecera||!tarjetas)return;
- const id=obtenerTema();
- if(!id){cabecera.innerHTML='<div class="contenedor sin-tema"><h1>¿Cómo te sientes hoy?</h1><p>Elige una situación en el inicio y aquí aparecerán cuatro consejos para ti.</p><a class="boton" href="index.html#explorar">Elegir cómo me siento</a></div>';return;}
- const tema=window.EQUILIBRIA_TEMAS[id];
- cabecera.className=`cabecera-consejos ${tema.clase}`;
- tarjetas.className=`grid-consejos ${tema.clase}`;
- cabecera.innerHTML=`<div class="contenedor cabecera-consejos-interior"><div><p class="previo">Tus consejos para</p><h1>${tema.nombre}</h1><p class="resumen">${tema.resumen}</p><p class="frase">${tema.frase}</p></div><a class="boton secundario" href="index.html#explorar">Cambiar cómo me siento</a></div>`;
- tema.consejos.forEach(([titulo,descripcion,nota],i)=>{
-  const tarjeta=document.createElement('button');tarjeta.type='button';tarjeta.className='tarjeta-girable';
-  tarjeta.setAttribute('aria-pressed','false');tarjeta.setAttribute('aria-label',`${titulo}. Toca para leer el consejo.`);
-  const interior=document.createElement('span');interior.className='tarjeta-girable-interior';
-  const frente=document.createElement('span');frente.className='cara-tarjeta frente-tarjeta';
-  const tituloFrente=document.createElement('strong');tituloFrente.className='titulo-tarjeta';tituloFrente.textContent=titulo;
-  const indicador=document.createElement('span');indicador.className='indicador-giro';indicador.textContent='Toca para leer';
-  frente.append(tituloFrente,indicador);
-  const dorso=document.createElement('span');dorso.className='cara-tarjeta dorso-tarjeta';
-  const tituloDorso=document.createElement('strong');tituloDorso.className='titulo-dorso';tituloDorso.textContent=titulo;
-  const parrafo=document.createElement('span');parrafo.className='texto-dorso';parrafo.textContent=descripcion;
-  const mini=document.createElement('span');mini.className='mini-etiqueta';mini.textContent=nota;
-  const cerrar=document.createElement('span');cerrar.className='indicador-giro';cerrar.textContent='Toca para cerrar';
-  dorso.append(tituloDorso,parrafo,mini,cerrar);interior.append(frente,dorso);tarjeta.append(interior);
-  tarjeta.addEventListener('click',()=>{const abierta=tarjeta.classList.toggle('girada');tarjeta.setAttribute('aria-pressed',String(abierta));tarjeta.setAttribute('aria-label',abierta?`${titulo}: ${descripcion} ${nota}. Toca para cerrar.`:`${titulo}. Toca para leer el consejo.`);});
-  tarjetas.append(tarjeta);
- });
- const nota=document.getElementById('nota-consejos');if(nota)nota.hidden=false;
- const instr=document.getElementById('instruccion-consejos');if(instr)instr.hidden=false;
+function iniciarConsejos() {
+  const cabecera = document.getElementById('cabecera-consejos');
+  const tarjetas = document.getElementById('lista-consejos');
+  if (!cabecera || !tarjetas) return;
+
+  const id = obtenerTema();
+  if (!id) {
+    cabecera.innerHTML = '<div class="contenedor sin-tema"><h1>¿Cómo te sientes hoy?</h1><p>Elige una situación en el inicio y aquí aparecerán cuatro consejos para ti.</p><a class="boton" href="index.html#explorar">Elegir cómo me siento</a></div>';
+    return;
+  }
+
+  const tema = window.EQUILIBRIA_TEMAS[id];
+  cabecera.className = `cabecera-consejos ${tema.clase}`;
+  tarjetas.className = `grid-consejos ${tema.clase}`;
+  cabecera.innerHTML = `<div class="contenedor cabecera-consejos-interior"><div><p class="previo">Tus consejos para</p><h1>${tema.nombre}</h1><p class="resumen">${tema.resumen}</p><p class="frase">${tema.frase}</p></div><a class="boton secundario" href="index.html#explorar">Cambiar cómo me siento</a></div>`;
+
+  tema.consejos.forEach(([titulo, descripcion, nota]) => {
+    const tarjeta = document.createElement('button');
+    tarjeta.type = 'button';
+    tarjeta.className = 'tarjeta-girable';
+    tarjeta.setAttribute('aria-pressed', 'false');
+    tarjeta.setAttribute('aria-label', `${titulo}. Toca para leer el consejo.`);
+
+    const interior = document.createElement('span');
+    interior.className = 'tarjeta-girable-interior';
+
+    const frente = document.createElement('span');
+    frente.className = 'cara-tarjeta frente-tarjeta';
+    const tituloFrente = document.createElement('strong');
+    tituloFrente.className = 'titulo-tarjeta';
+    tituloFrente.textContent = titulo;
+    const indicador = document.createElement('span');
+    indicador.className = 'indicador-giro';
+    indicador.textContent = 'Toca para leer';
+    frente.append(tituloFrente, indicador);
+
+    const dorso = document.createElement('span');
+    dorso.className = 'cara-tarjeta dorso-tarjeta';
+    const tituloDorso = document.createElement('strong');
+    tituloDorso.className = 'titulo-dorso';
+    tituloDorso.textContent = titulo;
+    const parrafo = document.createElement('span');
+    parrafo.className = 'texto-dorso';
+    parrafo.textContent = descripcion;
+    const mini = document.createElement('span');
+    mini.className = 'mini-etiqueta';
+    mini.textContent = nota;
+    const cerrar = document.createElement('span');
+    cerrar.className = 'indicador-giro';
+    cerrar.textContent = 'Toca para cerrar';
+    dorso.append(tituloDorso, parrafo, mini, cerrar);
+
+    interior.append(frente, dorso);
+    tarjeta.append(interior);
+
+    tarjeta.addEventListener('click', () => {
+      const abierta = tarjeta.classList.toggle('girada');
+      tarjeta.setAttribute('aria-pressed', String(abierta));
+      tarjeta.setAttribute('aria-label', abierta
+        ? `${titulo}: ${descripcion} ${nota}. Toca para cerrar.`
+        : `${titulo}. Toca para leer el consejo.`);
+    });
+
+    tarjetas.append(tarjeta);
+  });
+
+  const nota = document.getElementById('nota-consejos');
+  if (nota) nota.hidden = false;
+  const instruccion = document.getElementById('instruccion-consejos');
+  if (instruccion) instruccion.hidden = false;
 }
 
 // 4. CONTACTO: validación local, sin enviar ni almacenar mensajes
 /* Validación local: no se envían mensajes ni se guardan datos personales. */
-function iniciarContacto(){
- const form=document.getElementById('form-contacto'),salida=document.getElementById('confirmacion');
- if(!form||!salida)return;
- const campos=[{id:'nombre',validar:v=>v.trim().length>=2,error:'Escribe tu nombre (mínimo 2 caracteres).'},{id:'correo',validar:v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),error:'Escribe un correo válido.'},{id:'motivo',validar:v=>v!=='',error:'Selecciona el motivo de tu mensaje.'},{id:'mensaje',validar:v=>v.trim().length>=10,error:'Escribe al menos 10 caracteres.'}];
- form.addEventListener('submit',e=>{
-  e.preventDefault();let valido=true;salida.hidden=true;
-  campos.forEach(({id,validar,error})=>{const campo=document.getElementById(id);const bien=validar(campo.value);document.getElementById(`error-${id}`).textContent=bien?'':error;campo.classList.toggle('invalido',!bien);campo.setAttribute('aria-invalid',String(!bien));if(!bien)valido=false;});
-  const acepto=document.getElementById('acepto');document.getElementById('error-acepto').textContent=acepto.checked?'':'Confirma que comprendes que esto es una demostración.';if(!acepto.checked)valido=false;
-  if(!valido){const err=form.querySelector('.invalido');if(err)err.focus();return;}
-  salida.hidden=false;salida.textContent='Mensaje validado. Esta es una demostración: tu mensaje no se ha enviado ni almacenado. Para recibir mensajes necesitarán añadir un servicio o servidor.';form.reset();salida.scrollIntoView({behavior:'smooth',block:'nearest'});
- });
+function iniciarContacto() {
+  const form = document.getElementById('form-contacto');
+  const salida = document.getElementById('confirmacion');
+  if (!form || !salida) return;
+
+  const campos = [
+    { id: 'nombre',  validar: v => v.trim().length >= 2,                        error: 'Escribe tu nombre (mínimo 2 caracteres).' },
+    { id: 'correo',  validar: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()), error: 'Escribe un correo válido.' },
+    { id: 'motivo',  validar: v => v !== '',                                    error: 'Selecciona el motivo de tu mensaje.' },
+    { id: 'mensaje', validar: v => v.trim().length >= 10,                       error: 'Escribe al menos 10 caracteres.' }
+  ];
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    let valido = true;
+    salida.hidden = true;
+
+    campos.forEach(({ id, validar, error }) => {
+      const campo = document.getElementById(id);
+      const bien = validar(campo.value);
+      document.getElementById(`error-${id}`).textContent = bien ? '' : error;
+      campo.classList.toggle('invalido', !bien);
+      campo.setAttribute('aria-invalid', String(!bien));
+      if (!bien) valido = false;
+    });
+
+    const acepto = document.getElementById('acepto');
+    document.getElementById('error-acepto').textContent = acepto.checked ? '' : 'Confirma que comprendes que esto es una demostración.';
+    if (!acepto.checked) valido = false;
+
+    if (!valido) {
+      const primerError = form.querySelector('.invalido');
+      if (primerError) primerError.focus();
+      return;
+    }
+
+    salida.hidden = false;
+    salida.textContent = 'Mensaje validado. Esta es una demostración: tu mensaje no se ha enviado ni almacenado. Para recibir mensajes necesitarán añadir un servicio o servidor.';
+    form.reset();
+    salida.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
 }
 
 
